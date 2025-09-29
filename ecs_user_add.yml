@@ -1,0 +1,17 @@
+- name: Manage users on target machines
+  hosts: all
+  become: yes
+  tasks:
+    - name: Create ecs-user with specific password
+      user:
+        name: ecs-user
+        password: "{{ 'A$hCQ29Kh5I#JHET@AMM' | password_hash('sha512') }}"
+        shell: /bin/bash
+        state: present
+        create_home: yes
+
+    - name: Add public key to ecs-user
+      authorized_key:
+        user: ecs-user
+        state: present
+        key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCjhPlR/eXhoOkXY7yItKgdjcNizMhJ9xd+aun70ojwRd85N5FgZbrIrRRXHbGHHrgtu/fH0YtwICNoOgNi+zFdjXrQxF35gLv0FQPx4b7s9MTNOgQLis4hHxY8HUasBfIWHVt6p7arq0dI7+3G5t3d/LHOPdNbzlUmTH31Ski5UnbldsbKMhOS2eEbEIT+Rf58uUyhYYjTU+ZEpFdDZ9OTNZfHZCtnZn4e7b45qWRTqQBjpesWydOODyUWowr1KQQE2arqCoRBonSk0kFHTWzrtM3B7miirJ2jr+f9RiRWOFutfqvh1bp1+PAYDAImonbKJ0UEe4m+7LJNuVuT6t6U9TSxBChGgyhCbeJ8PHdNBOLj56n4wbykbPcCSJVzd/QYcOO5jW0Jbfv45t5anoam0tu1jHeDPSr2jECjl4HvGkF2MtxpS2fegBK4WuDjUuhcJSob6f/610htWAeGXohTPEy3usHoPju70PQUMYzMBJ7qm+CdYyGL2mwRLAlKjRs= root@infra-gpu-npu-008.host.shzhisuan.com"

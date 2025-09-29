@@ -1,0 +1,45 @@
+- name: Ascend NPU Full Upgrade
+  hosts: all
+  become: yes
+  vars:
+    DIR: /root/Ascend-wl/npu/Ascend-hdk-910b-npu_25.0.rc1.1_linux-x86-64
+    SRC_DIR: /root/Ascend-wl
+  tasks:
+    - name: Copy Ascend material to target machines
+      copy:
+        src: "{{ SRC_DIR }}/"
+        dest: "{{ SRC_DIR }}/"
+        owner: root
+        group: root
+        mode: 0755
+
+    - name: Ensure HwHiAiUser group exists
+      group:
+        name: HwHiAiUser
+        state: present
+
+    - name: Ensure HwHiAiUser exists
+      user:
+        name: HwHiAiUser
+        group: HwHiAiUser
+        state: present
+
+    - name: Upgrade NPU driver
+      shell: "{{ DIR }}/Ascend-hdk-910b-npu-driver_25.0.rc1.1_linux-x86-64.run --upgrade"
+      args:
+        chdir: "{{ DIR }}"
+      register: driver_result
+
+    - name: Print driver upgrade log
+      debug:
+        var: driver_result.stdout_lines
+
+    - name: Upgrade NPU firmware
+      shell: "{{ DIR }}/Ascend-hdk-910b-npu-firmware_7.7.0.1.231.run --upgrade"
+      args:
+        chdir: "{{ DIR }}"
+      register: fw_result
+
+    - name: Print firmware upgrade log
+      debug:
+        var: fw_result.stdout_lines

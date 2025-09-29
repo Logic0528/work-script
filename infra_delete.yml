@@ -1,0 +1,12 @@
+- name: Remove infra account
+  hosts: test
+  become: yes
+  tasks:
+    - name: Kill infra processes
+      shell: pkill -u infra || true
+
+    - name: Remove infra user
+      user:
+        name: infra
+        state: absent
+        remove: yes

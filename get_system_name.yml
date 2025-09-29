@@ -1,0 +1,32 @@
+- name: Collect System Name TLV from NPUs
+  hosts: target
+  gather_facts: no
+  tasks:
+    - name: Add CSV header (only once)
+      local_action:
+        module: lineinfile
+        path: /root/system_name_summary.csv
+        line: "IP,Interface0,Interface1,Interface2,Interface3,Interface4,Interface5,Interface6,Interface7,Interface8,Interface9,Interface10,Interface11,Interface12,Interface13,Interface14,Interface15"
+        create: yes
+        insertafter: BOF
+      run_once: true
+      delegate_to: localhost
+
+    - name: Run hccn_tool for interfaces 0..15
+      shell: |
+        results=""
+        for i in $(seq 0 15); do
+          sys_name=$(hccn_tool -i $i -lldp -g | awk '/System Name TLV/{getline; gsub(/\t/, ""); print $0}')
+          results="$results,$sys_name"
+        done
+        echo "{{ inventory_hostname }}$results"
+      register: system_name_output
+
+    - name: Save results to local file
+      local_action:
+        module: lineinfile
+        path: /root/system_name_summary.csv
+        line: "{{ system_name_output.stdout }}"
+      delegate_to: localhost
+
+# for i in $(seq 0 15);do hccn_tool -i $i -lldp -g | grep 'System Name TLV' -A 1 | tail -n 1;done

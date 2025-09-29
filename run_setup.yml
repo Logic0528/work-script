@@ -1,0 +1,12 @@
+- name: Run setup_npu_network.sh on all nodes
+  hosts: all
+  become: yes
+  tasks:
+    - name: Copy script to remote
+      copy:
+        src: /root/setup_npu_network.sh
+        dest: /root/setup_npu_network.sh
+        mode: '0755'
+
+    - name: Execute script
+      shell: /root/setup_npu_network.sh

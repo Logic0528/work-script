@@ -1,0 +1,27 @@
+- name: Sync infra authorized_keys to root
+  hosts: test
+  become: yes
+  tasks:
+    - name: Read infra authorized_keys
+      slurp:
+        src: /home/infra/.ssh/authorized_keys
+      register: infra_keys
+
+    - name: Ensure root .ssh directory exists
+      file:
+        path: /root/.ssh
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+
+    - name: Add infra keys to root authorized_keys
+      lineinfile:
+        path: /root/.ssh/authorized_keys
+        line: "{{ item }}"
+        create: yes
+        owner: root
+        group: root
+        mode: '0600'
+      with_items: "{{ (infra_keys['content'] | b64decode).split('\n') }}"
+      when: item | trim != ''
